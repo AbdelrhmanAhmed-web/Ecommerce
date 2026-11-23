@@ -3,9 +3,6 @@
     include('database.php');
     $hide_header = (isset($_GET["action"]) && $_GET["action"]==="Add_product") ;   
     $hide_all = (isset($_SESSION["emp_role"]) && ($_SESSION["emp_role"] !=="Manager" && $_SESSION["emp_role"]  !=="Admin" ));
-    // if (!isset($_SESSION["emp_email"]) || !isset($_SESSION["emp_role"]) || ($_SESSION["emp_role"]!== "Manager" && $_SESSION["emp_role"]!=="Admin")) {
-        
-    // }
 
     $current_user = $_SESSION["emp_email"];
 
@@ -34,23 +31,23 @@
         is_numeric($new_price) && $new_price >= 0 &&
         is_numeric($new_buing_price) && $new_buing_price >= 0 &&
         is_numeric($new_stock) && $new_stock >= 0
-    ){
-        $sql_updated = "UPDATE products SET 
-                            product_name = '$new_name',
-                            price = '$new_price',
-                            buing_price = '$new_buing_price',
-                            stock = '$new_stock',
-                            discreption = '$new_desc'
-                            WHERE pr_id = '$update_id'
-                            ";
-            $query_update = mysqli_query($connection,$sql_updated) ;
-            if($query_update){
-                header("Location:manager_page.php?action=View_Products");
-                exit();
-            }
-            else{
-                echo "SQL Error: " . mysqli_error($connection);
-            }
+        ){
+            $sql_updated = "UPDATE products SET 
+                                product_name = '$new_name',
+                                price = '$new_price',
+                                buing_price = '$new_buing_price',
+                                stock = '$new_stock',
+                                discreption = '$new_desc'
+                                WHERE pr_id = '$update_id'
+                                ";
+                $query_update = mysqli_query($connection,$sql_updated) ;
+                if($query_update){
+                    header("Location:manager_page.php?action=View_Products");
+                    exit();
+                }
+                else{
+                    echo "SQL Error: " . mysqli_error($connection);
+                }
         }
     }
     if(isset($_POST["cancel"])){
@@ -69,6 +66,48 @@
             }
         }
         
+    }
+
+    if(isset($_POST["save_update_emp"])&& !$hide_all){
+        $update_emp = $_POST["save_update_emp"];
+        $new_emp_username = filter_input(INPUT_POST,"new_username",FILTER_SANITIZE_SPECIAL_CHARS);
+        $new_emp_email = filter_input(INPUT_POST,"new_email",FILTER_SANITIZE_EMAIL);
+        $new_emp_phone = filter_input(INPUT_POST,"new_phone",FILTER_SANITIZE_NUMBER_INT);
+        $new_role = filter_input(INPUT_POST,"new_role",FILTER_SANITIZE_SPECIAL_CHARS);
+
+        if(!empty($update_emp) && $new_emp_username !=='' && $new_emp_email !=='' && $new_role!=='' && is_numeric($new_emp_phone) && strlen($new_emp_phone) ==10 ){
+            $sql_update_emp = "UPDATE employees SET 
+                                username = '$new_emp_username', 
+                                email = '$new_emp_email',
+                                phone_number = '$new_emp_phone',
+                                role = '$new_role'
+                                WHERE id = '$update_emp'
+                                ";
+            $query_update_emp = mysqli_query($connection,$sql_update_emp);
+            if($query_update_emp){
+                header("Location:manager_page.php?action=view_employees");
+                exit();
+            }
+            else{
+                echo "SQL Error: " . mysqli_error($connection);
+            }
+        }
+    }
+    if(isset($_POST["cancel_emp"])){
+        header("Location:manager_page.php?action=view_employees");
+        exit();
+    }
+    if(isset($_GET["delete_emp"])){
+        if(!$hide_all){
+            $deleted_emp = $_GET["delete_emp"];
+            $sql_delete_emp = "DELETE FROM employees
+                                WHERE id = '$deleted_emp'";
+            $query_delete_emp = mysqli_query($connection,$sql_delete_emp);
+            if($query_delete_emp){
+                header("Location:manager_page.php?action=view_employees");
+                exit();
+            }
+        }
     }
     
     function generateUUID() {
@@ -512,9 +551,12 @@
         <a href="manager_page.php?action=View_Products"><button>Products</button></a>
         <a href="manager_page.php?action=view_users" style="<?php echo $hide_all? 'display:none;':'' ; ?>"><button>Users</button></a>
         <?php if(isset($_SESSION["emp_role"]) && $_SESSION["emp_role"]==="Admin") 
-            echo '<a href="manager_page.php?action=Summary" id="summary-btn" ><button>Summary:</button></a>';
+            echo '<a href="manager_page.php?action=view_employees" id="view_employees" ><button>Employees</button></a>';
         ?>
-        
+
+        <?php if(isset($_SESSION["emp_role"]) && $_SESSION["emp_role"]==="Admin") 
+            echo '<a href="manager_page.php?action=Summary" id="summary-btn" ><button>Summary</button></a>';
+        ?>
     </div>
     <hr>
     <div id="summary-container"></div>
@@ -760,6 +802,64 @@
                 }
                 echo '</div>';
         }
+
+        elseif(isset($_GET["action"]) && $_GET["action"]=="view_employees"){
+            $sql_employees = "SELECT * FROM employees
+                                WHERE role !='Admin'";
+
+            $result_employees = mysqli_query($connection,$sql_employees);
+
+            if(mysqli_num_rows($result_employees)>0){
+                echo '<h3 class = "pro_title" > Emoloyees: </h3>';
+                echo '
+                        <div class="product_container_header">
+                            <p><strong>ID</strong></p>
+                            <p><strong> Employee Name </strong> </p>
+                            <p><strong> Employee Email </strong> </p>
+                            <p><strong> Employee Phone Number </strong> </p>
+                            <p><strong> Employee Role </strong> </p>
+                            <p><strong> Action </strong> </p>
+                        </div>
+                    ';
+
+                while($row=mysqli_fetch_assoc($result_employees)){
+                    if(isset($_GET["edit_emp"]) && $_GET["edit_emp"]==$row["id"]){
+                        echo'
+                        <form method="post" action="manager_page.php?action=view_employees">
+                            <div class="products_container">
+                                <p>'.$row["id"].'</p>
+                                <input type="text" name="new_username" value="'.$row["username"].'">
+                                <input type="text" name="new_email" value="'.$row["email"].'">
+                                <input type="number" name="new_phone" value="'.$row["phone_number"].'">
+                                <input type="text" name="new_role" value="'.$row["role"].'">
+                                <p style="display: flex; gap: 5px; align-items: center; justify-content: center; margin: 0; flex: 1;">
+                                        <button type="submit" name="save_update_emp" value="'.$row["id"].' ">💾</button>
+                                        <button type="submit" name="cancel_emp" value="'.$row["id"].'">🔙</button>
+                                </p>
+                            </div>
+                        </form>
+                        ';
+                    }
+                    else{
+                        echo'
+                            <div class="products_container">
+                                <p>'.$row["id"].'</p>
+                                <p>'.$row["username"].'</p>
+                                <p>'.$row["email"].'</p>
+                                <p>'.$row["phone_number"].'</p>
+                                <p>'.$row["role"].'</p>   
+                                <p style="display: flex; gap: 3px; align-items: center; justify-content: center;">
+                                    <a href="manager_page.php?action=view_employees&edit_emp='.$row["id"].'"><button type = "button" >✏️</button></a>
+                                    <a href="manager_page.php?action=view_employees&delete_emp=' . $row["id"] . '" onclick="return confirm(\'Are you sure you want to delete ' . htmlspecialchars($row["username"], ENT_QUOTES) . '?\');"><button type="button">❌</button></a>
+                                </p>
+                            </div>
+                            ';
+                    }
+                    
+
+                }
+            }
+        }
     ?>
 
     <a href="login.php" style="display: inline-block ; position:fixed; bottom: 20px; left: 20px; align-content:flex-end; background-color: #ffffff; color: #764ba2; border: 2px solid #764ba2; padding: 9px 20px; border-radius: 6px; text-decoration: none; font-weight: bold; font-family: sans-serif; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">🚪 Logout</a>
@@ -888,3 +988,4 @@
 <?php
     mysqli_close($connection);
 ?>
+
