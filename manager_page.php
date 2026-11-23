@@ -2,10 +2,10 @@
     session_start();
     include('database.php');
     $hide_header = (isset($_GET["action"]) && $_GET["action"]==="Add_product") ;   
-    $hide_all = (isset($_SESSION["emp_role"]) && ($_SESSION["emp_role"] !=="Manager" || $_SESSION["emp_role"]) !=="Admin" );
-    if (!isset($_SESSION["emp_email"]) || !isset($_SESSION["emp_role"]) || ($_SESSION["emp_role"]!== "Manager" && $_SESSION["emp_role"]!=="Admin")) {
+    $hide_all = (isset($_SESSION["emp_role"]) && ($_SESSION["emp_role"] !=="Manager" && $_SESSION["emp_role"]  !=="Admin" ));
+    // if (!isset($_SESSION["emp_email"]) || !isset($_SESSION["emp_role"]) || ($_SESSION["emp_role"]!== "Manager" && $_SESSION["emp_role"]!=="Admin")) {
         
-    }
+    // }
 
     $current_user = $_SESSION["emp_email"];
 
@@ -552,17 +552,17 @@
                     $admin_profit_header = (isset($_SESSION["emp_role"]) && $_SESSION["emp_role"] === "Admin" && !isset($_GET["edit_id"]))
                     ? "<p><strong>Profit Per Unit</strong></p>"
                     : "";
-                    $action_style= (!empty($hide_all)?'displaye:none;':'') ;
+                    $action_style= (!empty($hide_all)?'display:none;':'') ;
                     echo '
                         <div class="product_container_header">
-                        <p><strong>ID</strong></p>
-                        <p><strong> Product Name </strong> </p>
-                        <p><strong> Price <br><a href="manager_page.php?action=View_Products&sort='.$price_sort.'"><button type="button">⇵</button></a> </strong></p>
-                        <p><strong> Buing Price:</strong></p>
-                        <p><strong> Stock <br> <a href="manager_page.php?action=View_Products&sort='.$stock_sort_val.'"><button type="button">⇵</button></a> </strong></p>
-                        '.$admin_profit_header.'
-                        <p><strong> Discription </strong></p>
-                        <p style='. $action_style .'><strong> Action </strong></p>
+                            <p><strong>ID</strong></p>
+                            <p><strong> Product Name </strong> </p>
+                            <p><strong> Price <br><a href="manager_page.php?action=View_Products&sort='.$price_sort.'"><button type="button">⇵</button></a> </strong></p>
+                            <p><strong> Buing Price:</strong></p>
+                            <p><strong> Stock <br> <a href="manager_page.php?action=View_Products&sort='.$stock_sort_val.'"><button type="button">⇵</button></a> </strong></p>
+                            '.$admin_profit_header.'
+                            <p><strong> Discription </strong></p>
+                            <p style='. $action_style .'><strong> Action </strong></p>
                         </div>
                     ';
                     
@@ -578,15 +578,19 @@
                                     echo "<input type='number' name = 'new_stock' value='".$row["stock"]."'>";
                                     echo"<input type = 'text' name='new_discreption' value ='".$row["discreption"]."'>";
                                     echo "<p style='display: flex; gap: 5px; align-items: center; justify-content: center; margin: 0; flex: 1;'>";
-                                        echo "<button type='submit' name='save_update' value='".$row["pr_id"]." style='.$action_style.''>💾</button>";
-                                        echo "<button type='submit' name='cancel' value='".$row["pr_id"]." style='.$action_style.''>🔙</button>";
+                                        echo "<button type='submit' name='save_update' value='".$row["pr_id"]." '>💾</button>";
+                                        echo "<button type='submit' name='cancel' value='".$row["pr_id"]."'>🔙</button>";
                                     echo "</p>";
                                 echo "</div>";
                             echo"</form>";
 
                         }
                         else{
-                            $action_style= (!empty($hide_all)?'displaye:none;':'') ;
+                            $action_style= (!empty($hide_all)?'display:none;':'') ;
+                            $p_style = $hide_all
+                                    ? "display: none;"
+                                    : "display: flex; gap: 3px; align-items: center; justify-content: center;";
+
                             echo "<div class='products_container'>";
                                 echo "<p>".$row["pr_id"]."</p>";
                                 echo "<p>".$row["product_name"]."</p>";
@@ -595,9 +599,9 @@
                                 echo "<p>".$row["stock"]."</p>" ;
                                 if (isset($_SESSION["emp_role"]) && $_SESSION["emp_role"] === "Admin"){echo'<p>'. number_format($profit_per_unit, 2).' $</p>';}
                                 echo "<p>".$row["discreption"]."</p>";
-                                echo "<p style='display: flex; gap: 3px; align-items: center; justify-content: center; ".$action_style." '>";
-                                    echo "<a href='manager_page.php?action=View_Products&edit_id=".$row["pr_id"]." style ='". $action_style ."'><button style ='".$action_style."'>✏️</button></a>";
-                                    echo "<a href='manager_page.php?action=View_Products&delete_id=".$row["pr_id"]."style ='".$action_style."'><button style ='".$action_style."'>❌</button></a>";
+                                echo "<p style='" . $p_style . "'>";
+                                    echo "<a href='manager_page.php?action=View_Products&edit_id=".$row["pr_id"]."'><button style='".$action_style."' >✏️</button></a>";
+                                    echo "<a href='manager_page.php?action=View_Products&delete_id=".$row["pr_id"]."'><button style='".$action_style."' >❌</button></a>";
                                 echo "</p>" ;
                             echo "</div>" ;
                         }    
