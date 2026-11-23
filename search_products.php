@@ -1,7 +1,8 @@
 <?php
     session_start();
     include("database.php");
-
+    $hide_all = (isset($_SESSION["emp_role"]) && ($_SESSION["emp_role"] !=="Manager" &&  $_SESSION["emp_role"] !=="Admin") ) ;
+    $action_style=(!empty($hide_all)?'display:none;':'') ;
     $query = isset($_POST["query"]) ? trim($_POST["query"]) : "";
 
     if (mb_strlen($query) < 3) {
@@ -25,7 +26,7 @@
                 <p><strong>Buing Price</strong></p>
                 <p><strong>Stock</strong></p>
                 <p><strong>Discription</strong></p>
-                <p><strong>Action</strong></p>
+                <p style='.$action_style.'><strong>Action</strong></p>
             </div>
         ';
 
@@ -37,6 +38,11 @@
             $stock = htmlspecialchars($row["stock"], ENT_QUOTES, 'UTF-8');
             $desc  = htmlspecialchars($row["discreption"], ENT_QUOTES, 'UTF-8');
 
+            $action_style=(!empty($hide_all)?'display:none;':'') ;
+            $p_style = $hide_all
+                    ? "display: none;"
+                    : "display: flex; gap: 3px; align-items: center; justify-content: center;";
+
             echo '<div class="products_container">';
                 echo '<p>' . $id . '</p>';
                 echo '<p>' . $name . '</p>';
@@ -44,7 +50,7 @@
                 echo '<p>' . $buing_price . ' $</p>';
                 echo '<p>' . $stock . '</p>';
                 echo '<p>' . $desc . '</p>';
-                echo '<p style="display: flex; gap: 3px; align-items: center; justify-content: center;">';
+                echo '<p style="'.$p_style.'">';
                     echo '<a href="manager_page.php?action=View_Products&edit_id=' . $id . '"><button type="button">✏️</button></a>';
                     echo '<a href="manager_page.php?action=View_Products&delete_id=' . $id . '"><button type="button">❌</button></a>';
                 echo '</p>';
