@@ -643,7 +643,7 @@
                                 echo "<p>".$row["discreption"]."</p>";
                                 echo "<p style='" . $p_style . "'>";
                                     echo "<a href='manager_page.php?action=View_Products&edit_id=".$row["pr_id"]."'><button style='".$action_style."' >✏️</button></a>";
-                                    echo "<a href='manager_page.php?action=View_Products&delete_id=".$row["pr_id"]."'><button style='".$action_style."' >❌</button></a>";
+                                    echo "<a href='manager_page.php?action=View_Products&confirm_delete_id=".$row["pr_id"]."'><button type='button' style='".$action_style."' >❌</button></a>";
                                 echo "</p>" ;
                             echo "</div>" ;
                         }    
@@ -657,6 +657,7 @@
                     echo "</div>";
                 }
                 echo '</div>';
+                include("delete_product_cofirm.php");
         }
 
         elseif(isset($_GET["action"]) && $_GET["action"] =="Summary"){
@@ -804,6 +805,7 @@
         }
 
         elseif(isset($_GET["action"]) && $_GET["action"]=="view_employees"){
+            echo '<div id="all-employees-list">' ;
             $sql_employees = "SELECT * FROM employees
                                 WHERE role !='Admin'";
 
@@ -831,9 +833,12 @@
                                 <input type="text" name="new_username" value="'.$row["username"].'">
                                 <input type="text" name="new_email" value="'.$row["email"].'">
                                 <input type="number" name="new_phone" value="'.$row["phone_number"].'">
-                                <input type="text" name="new_role" value="'.$row["role"].'">
+                                <select name="new_role">
+                                    <option value="Manager" '.($row["role"] == "Manager" ? "selected" : "").'>Manager</option>
+                                    <option value="Production Manager" '.($row["role"] == "Production Manager" ? "selected" : "").'>Production Manager</option>
+                                </select>
                                 <p style="display: flex; gap: 5px; align-items: center; justify-content: center; margin: 0; flex: 1;">
-                                        <button type="submit" name="save_update_emp" value="'.$row["id"].' ">💾</button>
+                                        <button type="submit" name="save_update_emp" value="'.$row["id"].'">💾</button>
                                         <button type="submit" name="cancel_emp" value="'.$row["id"].'">🔙</button>
                                 </p>
                             </div>
@@ -859,6 +864,7 @@
 
                 }
             }
+            echo '</div>' ;
         }
     ?>
 
@@ -869,25 +875,36 @@
         const resultsBox = document.getElementById("search-results");
         const allProductsList = document.getElementById("all-products-list");
         const allUsersList = document.getElementById("all-users-list");
+        const allEmployeesList = document.getElementById("all-employees-list");
         const addProductBtn = document.getElementById("add-pro-btn");
         const addProductForm = document.getElementById("main-container-add-product");
         const currentAction = "<?php echo $_GET["action"] ?? ''; ?>";
+        const summary_btn = document.getElementById('summary-btn');
+        const summary_container = document.getElementById('summary-container');
 
         if (searchInput) {
-            searchInput.placeholder = (currentAction === "view_users")
-                ? "Search Users.."
-                : "Search Products..";
+            if(currentAction==="view_users"){
+                searchInput.placeholder = "Search Users..";
+            }
+            else if(currentAction==="view_employees"){
+                searchInput.placeholder = "Search Employees..";
+            }
+            else{
+                searchInput.placeholder = "Search Products..";
+            }
 
             searchInput.addEventListener("input", function () {
                 const query = this.value.trim();
                 const isUsersMode = (currentAction === "view_users");
-                const targetList = isUsersMode ? allUsersList : allProductsList;
-                const targetUrl = isUsersMode ? "search_users.php" : "search_products.php";
+                const isEmployeeMode = (currentAction==="view_employees");
+                const targetList = isUsersMode ? allUsersList :isEmployeeMode ? allEmployeesList :  allProductsList;
+                const targetUrl = isUsersMode ? "search_users.php" :isEmployeeMode ? "search_employees.php" :  "search_products.php";
 
                 if (query.length < 3) {
                     resultsBox.innerHTML = "";
                     if (targetList) {
                         targetList.style.display = "block";
+                        if (summary_container) summary_container.style.display = "";
                     }
                     return;
                 }
@@ -895,6 +912,10 @@
                 if (targetList) {
                     targetList.style.display = "none";
                 }
+                if (summary_container) {
+                    summary_container.style.display = "none";
+                }
+                
 
                 const formData = new URLSearchParams();
                 formData.append("query", query);
@@ -921,8 +942,7 @@
             .catch(error=>{console.log("AJAX Error:",error);})
         }
         //-------------------------------------------
-        const summary_btn = document.getElementById('summary-btn');
-        const summary_container = document.getElementById('summary-container');
+        
 
         if (summary_btn && summary_container) {
             summary_btn.addEventListener('click', function () {
@@ -988,4 +1008,3 @@
 <?php
     mysqli_close($connection);
 ?>
-

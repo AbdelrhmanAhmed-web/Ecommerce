@@ -215,6 +215,7 @@
             if(isset($_POST["submit"])){
                 if(isset($_SESSION["cart"])&&!empty($_SESSION["cart"])){
                     $user_code=  $_SESSION["user_code"];
+                    $uuid = generateUUID();
 
                     foreach($_SESSION["cart"] as $key => $item){
 
@@ -222,7 +223,7 @@
                         $qty = isset($item["qty"]) ? (int)$item["qty"] : 1;
 
                         for ($i = 0; $i < $qty; $i++) {
-                            $uuid = generateUUID();
+                            
                             $sql_purchased = "INSERT INTO purchased (purchase_code,customer_id,product_id) 
                                                 VALUES('$uuid','$user_code','$product_code')" ;
                             $query_sql_purchased = mysqli_query($connection,$sql_purchased) ;

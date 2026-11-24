@@ -371,7 +371,7 @@
 <body>
 
     <header>
-        <?php echo '<h2>Welcome, '.$_SESSION['user_username'].'</h2>'; ?>
+        <?php echo '<h4>Welcome, '.$_SESSION['user_username'].'</h4>'; ?>
         <form class="search" onsubmit="return false;">
             <input type="text" id="live-search" name="search_bar" placeholder="Search products..." autocomplete="off">
         </form>
@@ -528,6 +528,16 @@
             }
         });
     }
+    window.addEventListener("beforeunload", function () {
+        sessionStorage.setItem("scrollPos", window.scrollY);
+    });
+    window.addEventListener("DOMContentLoaded", function () {
+        const savedPos = sessionStorage.getItem("scrollPos");
+        if (savedPos !== null) {
+            window.scrollTo(0, parseInt(savedPos, 10));
+            sessionStorage.removeItem("scrollPos");
+        }
+    });
 </script>
 </body>
 </html>

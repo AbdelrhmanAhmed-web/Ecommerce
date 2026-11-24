@@ -145,7 +145,7 @@
             <div class="role-group">
                 <select name="role" required>
                     <option value="" disabled selected>Select Role</option>
-                    <option value="Manager">Manager</option>
+                    <option value="Manager">Manag</option>
                     <!-- <option value="Store_Keeper">Store Keeper</option> -->
                     <option value="Production Manager">Production Manager</option>
                     <!-- <option value="File handler">File handler</option> -->
