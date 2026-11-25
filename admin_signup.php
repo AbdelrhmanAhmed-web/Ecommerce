@@ -1,7 +1,10 @@
 <?php
     include("database.php");
 
-    
+    include("enum_roles.php");
+
+    $manager_role = roles::manager ;
+    $production_manager_role = roles::production_manager;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -145,9 +148,9 @@
             <div class="role-group">
                 <select name="role" required>
                     <option value="" disabled selected>Select Role</option>
-                    <option value="Manager">Manag</option>
+                    <option value="<?php echo $manager_role->value; ?>"><?php echo $manager_role->value; ?></option>
                     <!-- <option value="Store_Keeper">Store Keeper</option> -->
-                    <option value="Production Manager">Production Manager</option>
+                    <option value="<?php echo $production_manager_role->value; ?>"><?php echo $production_manager_role->value; ?></option>
                     <!-- <option value="File handler">File handler</option> -->
                     <!-- <option value="Sales Nanager">Sales Nanager</option> -->
                 </select>

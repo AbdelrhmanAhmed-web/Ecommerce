@@ -1,6 +1,9 @@
 <?php
     session_start();
     include('database.php');
+    
+    
+
     $hide_header = (isset($_GET["action"]) && $_GET["action"]==="Add_product") ;   
     $hide_all = (isset($_SESSION["emp_role"]) && ($_SESSION["emp_role"] !=="Manager" && $_SESSION["emp_role"]  !=="Admin" ));
 
@@ -564,6 +567,9 @@
         
     <?php
             
+        include('enum_roles.php');
+        $manager_role = roles::manager ;
+        $production_manager_role = roles::production_manager;
         
         if(isset($_GET["action"]) && $_GET["action"]=="View_Products"){
                 echo '<div id = "all-products-list">';
@@ -834,8 +840,8 @@
                                 <input type="text" name="new_email" value="'.$row["email"].'">
                                 <input type="number" name="new_phone" value="'.$row["phone_number"].'">
                                 <select name="new_role">
-                                    <option value="Manager" '.($row["role"] == "Manager" ? "selected" : "").'>Manager</option>
-                                    <option value="Production Manager" '.($row["role"] == "Production Manager" ? "selected" : "").'>Production Manager</option>
+                                    <option value="'. $manager_role->value .'">'.$manager_role->value.'</option>
+                                    <option value="'.$production_manager_role->value.'">'.$production_manager_role->value.'</option>
                                 </select>
                                 <p style="display: flex; gap: 5px; align-items: center; justify-content: center; margin: 0; flex: 1;">
                                         <button type="submit" name="save_update_emp" value="'.$row["id"].'">💾</button>
