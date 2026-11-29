@@ -2,8 +2,6 @@
     session_start();
     include('database.php');
     
-    
-
     $hide_header = (isset($_GET["action"]) && $_GET["action"]==="Add_product") ;   
     $hide_all = (isset($_SESSION["emp_role"]) && ($_SESSION["emp_role"] !=="Manager" && $_SESSION["emp_role"]  !=="Admin" ));
 
